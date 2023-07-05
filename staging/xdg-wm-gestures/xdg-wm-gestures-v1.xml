@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="xdg_wm_gestures_v1">
+  <copyright>
+    Copyright © 2023 Carlos Garnacho
+    Copyright © 2025 Red Hat
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+  </copyright>
+
+  <interface name="xdg_wm_gestures_manager_v1" version="1">
+    <description summary="Generic framework to attach WM behavior">
+      The xdg_wm_gestures_manager_v1 interface is exposed as a global object,
+      and allows clients create xdg_wm_gestures_v objects attached to toplevels.
+      These objects allow clients to notify the compositor of gestures (or
+      actions) happening on portions of the toplevel that would tie in to
+      window management (WM) logic.
+
+      See xdg_wm_gestures_v1 for details.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroy the WM gestures manager object">
+        Destroys the xdg_wm_gestures_manager_v1 object. xdg_wm_gesture_v1
+        objects are unaffected.
+      </description>
+    </request>
+
+    <request name="get_wm_gestures">
+      <description summary="Get a toplevel WM gestures object">
+	Create a xdg_wm_gesture_v1 object associated with a toplevel. This
+        object can be used to notify compositors about of gestures (or actions);
+        see xdg_wm_gestures_v1 for details.
+      </description>
+      <arg name="toplevel" type="object" interface="xdg_toplevel"
+	   summary="a toplevel gesture will be forwarded from"/>
+      <arg name="id" type="new_id" interface="xdg_wm_gestures_v1"/>
+    </request>
+  </interface>
+
+  <interface name="xdg_wm_gestures_v1" version="1">
+    <description summary="Forward WM gestures from toplevel">
+      The xdg_wm_gestures_v1 interface is an object associated with a specific
+      xdg_toplevel that that allow clients to notify the compositor of gestures
+      (or actions) happening on portions of the toplevel that would tie in
+      to window management logic.
+
+      This WM gesture mechanism is kept open and high-level on purpose, so that
+      compositors may apply global policies and behaviors (e.g. middle-click
+      lowering windows) to get a common look and feel across clients.
+
+      Clients should avoid requesting multiple actions on the same input,
+      either through this or other protocol (e.g. xdg_toplevel.show_window_menu).
+
+      Compositors are free to implement (or not) actions associated to these
+      gestures.
+
+      Warning! The protocol described in this file is currently in the testing
+      phase. Backward compatible changes may be added together with the
+      corresponding interface version bump. Backward incompatible changes can
+      only be done by creating a new major version of the extension.
+    </description>
+
+    <enum name="error">
+      <entry name="invalid_input" value="1"
+             summary="an invalid value was given"/>
+    </enum>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroy the WM gestures object">
+        Destroys the xdg_wm_gestures_v1 object.
+      </description>
+    </request>
+
+    <enum name="location">
+      <entry name="titlebar" value="0"
+             summary="gesture happened on titlebar area"/>
+      <entry name="maximize_button" value="1"
+             summary="gesture happened on a maximize button"/>
+      <entry name="minimize_button" value="2"
+             summary="gesture happened on a minimize button"/>
+      <entry name="close_button" value="3"
+             summary="gesture happened on a close button"/>
+    </enum>
+
+    <enum name="action">
+      <entry name="left_click" value="1"
+             summary="pointing device left button click"/>
+      <entry name="double_click" value="2"
+             summary="pointing device left button double click"/>
+      <entry name="right_click" value="3"
+             summary="pointing device right button click"/>
+      <entry name="middle_click" value="4"
+             summary="pointing device middle button click"/>
+    </enum>
+
+    <request name="action">
+      <description summary="Notify compositor about a gesture">
+        Notify that a window management action was triggered on the associated
+        toplevel.
+
+        The serial represents the serial of the last input event that
+        made up the gesture in question, and the seat represents the wl_seat the
+        events making up the gesture originated from.
+
+        The action represents the high level action that was performed. See the
+        action enum.
+
+        The location indicates what logical part of the toplevel the gesture was
+        done on. See the location enum.
+
+        The compositor may use the action and location to determine what window
+        management operation to apply to the toplevel, if any.
+      </description>
+      <arg name="serial" type="uint" summary="serial of last input event"/>
+      <arg name="seat" type="object" interface="wl_seat"
+	   summary="seat of the gesture"/>
+      <arg name="action" type="uint" enum="action"
+	   summary="the gesture action that was performed"/>
+      <arg name="location" type="uint" enum="location"
+	   summary="the logical location the gestured was performed on"/>
+    </request>
+  </interface>
+</protocol>
