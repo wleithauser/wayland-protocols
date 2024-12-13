@@ -62,7 +62,7 @@ staging_protocols = {
 	'ext-transient-seat': ['v1'],
 	'ext-workspace': ['v1'],
 	'fifo': ['v1'],
-	'fractional-scale': ['v1'],
+	'fractional-scale': ['v1', 'v2'],
 	'linux-drm-syncobj': ['v1'],
 	'pointer-warp': ['v1'],
 	'security-context': ['v1'],
