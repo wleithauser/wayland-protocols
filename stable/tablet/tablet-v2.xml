@@ -1194,6 +1194,17 @@
     <event name="enter">
       <description summary="enter event">
 	Notification that this pad is focused on the specified surface.
+
+	If the client requests zwp_tablet_pad_v2 version 3 or later this
+	event may be replaced with a zwp_tablet_pad_v2.enter_standalone event:
+	- if the zwp_tablet_pad_v2 is logically paired with a zwp_tablet_v2,
+	  the zwp_tablet_pad_v2.enter event is sent when the tablet pad is
+	  focused on a surface
+	- if the zwp_tablet_pad_v2 is not logically paired with a zwp_tablet_v2,
+	  the zwp_tablet_pad_v2.enter_standalone event is sent when the tablet pad
+	  is focused on a surface.
+
+	See zwp_tablet_pad_v2.enter_standalone for more details.
       </description>
       <arg name="serial" type="uint" summary="serial number of the enter event"/>
       <arg name="tablet" type="object" interface="zwp_tablet_v2" summary="the tablet the pad is attached to"/>
@@ -1252,6 +1263,25 @@
       <arg name="pid" type="uint" summary="product id"/>
     </event>
 
+    <event name="enter_standalone" since="3">
+      <description summary="enter event for standalone pads">
+	Notification that this pad is focused on the specified surface but not
+	logically paired with a zwp_tablet. When the pad no longer focuses on
+	the surface, a zwp_tablet_pad_v2.leave event is sent.
+
+	The enter_standalone event signals this pad is a standalone pad (e.g. Wacom
+	ExpressKey Remote, Huion KeyDial K20, XP-Pen ACK05). A standalone pad
+	does not send zwp_tablet_pad_v2.enter because it is not logically
+	paired with a tablet.
+
+	Some standalone tablet pads (e.g. Wacom ExpressKey Remote) may
+	be used in both standalone or logically paired mode. If the mode switches
+	while focused on a surface the compositor sends a zwp_tablet_pad_v2.leave
+	event followed by zwp_tablet_pad_v2.enter or zwp_tablet_pad_v2.enter_standalone.
+      </description>
+      <arg name="serial" type="uint" summary="serial number of the enter event"/>
+      <arg name="surface" type="object" interface="wl_surface" summary="surface the pad is focused on"/>
+    </event>
   </interface>
 
   <interface name="zwp_tablet_pad_dial_v2" version="3">
