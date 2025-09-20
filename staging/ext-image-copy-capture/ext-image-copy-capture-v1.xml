@@ -34,7 +34,7 @@
     only be done by creating a new major version of the extension.
   </description>
 
-  <interface name="ext_image_copy_capture_manager_v1" version="1">
+  <interface name="ext_image_copy_capture_manager_v1" version="2">
     <description summary="manager to inform clients and begin capturing">
       This object is a manager which offers requests to start capturing from a
       source.
@@ -83,7 +83,7 @@
     </request>
   </interface>
 
-  <interface name="ext_image_copy_capture_session_v1" version="1">
+  <interface name="ext_image_copy_capture_session_v1" version="2">
     <description summary="image copy capture session">
       This object represents an active image copy capture session.
 
@@ -199,7 +199,7 @@
     </request>
   </interface>
 
-  <interface name="ext_image_copy_capture_frame_v1" version="1">
+  <interface name="ext_image_copy_capture_frame_v1" version="2">
     <description summary="image capture frame">
       This object represents an image capture frame.
 
@@ -357,6 +357,13 @@
           The session has stopped. See ext_image_copy_capture_session_v1.stopped.
         </description>
       </entry>
+      <entry name="unsupported_image_description" value="3" since="2">
+        <description summary="image description could not be used">
+          The image description could not be used to capture a frame. The client
+          may retry without an image description or with another image
+          description.
+        </description>
+      </entry>
     </enum>
 
     <event name="failed">
@@ -369,7 +376,7 @@
     </event>
   </interface>
 
-  <interface name="ext_image_copy_capture_cursor_session_v1" version="1">
+  <interface name="ext_image_copy_capture_cursor_session_v1" version="2">
     <description summary="cursor capture session">
       This object represents a cursor capture session. It extends the base
       capture session with cursor-specific metadata.
