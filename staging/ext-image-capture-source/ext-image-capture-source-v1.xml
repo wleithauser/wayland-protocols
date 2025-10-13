@@ -106,4 +106,46 @@
       </description>
     </request>
   </interface>
+
+  <interface name="ext_foreign_toplevel_icon_image_capture_source_manager_v1" version="1">
+    <description summary="image capture source manager for foreign toplevel icons">
+      A manager for creating image capture source objects for capturing the
+      icon of ext_foreign_toplevel_handle_v1 objects.
+
+      This is intended as a fallback mechanism when the compositor does not
+      provide icon information via the ext_foreign_toplevel_handle_v1.icon
+      event. Clients should prefer using the icon event when available, and
+      only use this capture mechanism when the icon event is not sent.
+    </description>
+
+    <request name="create_source">
+      <description summary="create source object for foreign toplevel icon">
+        Creates a source object for capturing a foreign toplevel's icon.
+        Images captured from this source will show the icon of the toplevel.
+
+        This capture source is valid in two cases:
+        1. The toplevel has not used xdg_toplevel_icon_v1 at all
+        2. The toplevel has set an icon using xdg_toplevel_icon_v1.add_buffer
+           (capturing the explicitly set icon buffer)
+
+        If the toplevel has only used xdg_toplevel_icon_v1.set_name without
+        add_buffer, the capture source may fail or produce empty/invalid
+        results, as there is no pixel data to capture.
+
+        Clients should check if the toplevel provides icon information via
+        the ext_foreign_toplevel_handle_v1.icon event before attempting to
+        use this capture mechanism.
+      </description>
+      <arg name="source" type="new_id" interface="ext_image_capture_source_v1"/>
+      <arg name="toplevel_handle" type="object" interface="ext_foreign_toplevel_handle_v1"/>
+    </request>
+
+    <request name="destroy" type="destructor">
+      <description summary="delete this object">
+        Destroys the manager. This request may be sent at any time by the client
+        and objects created by the manager will remain valid after its
+        destruction.
+      </description>
+    </request>
+  </interface>
 </protocol>

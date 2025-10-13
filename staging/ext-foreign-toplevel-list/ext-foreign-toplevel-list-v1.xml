@@ -120,7 +120,7 @@
     </request>
   </interface>
 
-  <interface name="ext_foreign_toplevel_handle_v1" version="1">
+  <interface name="ext_foreign_toplevel_handle_v1" version="2">
     <description summary="a mapped toplevel">
       A ext_foreign_toplevel_handle_v1 object represents a mapped toplevel
       window. A single app may have multiple mapped toplevels.
@@ -214,6 +214,28 @@
         dependent.
       </description>
       <arg name="identifier" type="string"/>
+    </event>
+
+    <!-- Version 2 additions -->
+    <event name="icon" since="2">
+      <description summary="icon information">
+        This event provides the icon name for the toplevel. The icon name
+        follows the freedesktop.org icon naming specification, allowing
+        clients to load the appropriate icon from the current icon theme.
+
+        This event is only sent when the toplevel has set an icon name via
+        xdg_toplevel_icon_v1.set_name. If the toplevel has not set an icon
+        name through this mechanism, this event will not be sent. In such
+        cases, clients should use
+        ext_foreign_toplevel_icon_image_capture_source_manager_v1 from
+        the ext-image-capture-source-v1 protocol to capture the toplevel's
+        icon if it was set via xdg_toplevel_icon_v1.add_buffer.
+
+        The configured state must not be applied immediately. See
+        ext_foreign_toplevel_handle_v1.done for details.
+      </description>
+      <arg name="icon_name" type="string"
+           summary="icon name following freedesktop.org icon naming specification"/>
     </event>
   </interface>
 </protocol>
