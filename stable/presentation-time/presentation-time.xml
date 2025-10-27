@@ -25,7 +25,7 @@
     DEALINGS IN THE SOFTWARE.
   </copyright>
 
-  <interface name="wp_presentation" version="2">
+  <interface name="wp_presentation" version="3">
     <description summary="timed presentation related wl_surface requests">
 
 <!-- Introduction -->
@@ -123,7 +123,7 @@
 
   </interface>
 
-  <interface name="wp_presentation_feedback" version="2">
+  <interface name="wp_presentation_feedback" version="3">
     <description summary="presentation time feedback event">
       A presentation_feedback object returns an indication that a
       wl_surface content update has become visible to the user.
@@ -193,6 +193,22 @@
           copying, even if textured directly from the client buffer.
           Possible zero-copy cases include direct scanout of a
           fullscreen surface and a surface on a hardware overlay.
+        </description>
+      </entry>
+      <entry name="fixed_rate" value="0x10" since="3">
+        <description summary="presentation is at a fixed refresh rate">
+          The display hardware is operating at a fixed refresh rate.
+          The presentation was aligned to a multiple of the previous event's
+          'refresh' argument.
+          If this is set the refresh argument must not be 0.
+        </description>
+      </entry>
+      <entry name="variable_rate" value="0x20" since="3">
+        <description summary="presentation is at a variable refresh rate">
+          The display hardware is operating at a variable refresh rate.
+          The presentation occurred as soon as possible after the interval
+          in the previous event's 'refresh' argument.
+          If this is set the refresh argument must not be 0.
         </description>
       </entry>
     </enum>
