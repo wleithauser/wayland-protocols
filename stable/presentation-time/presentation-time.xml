@@ -249,7 +249,9 @@
         the refresh argument must be zero.
 
         If the 'fixed_rate' flag is set then the refresh argument is
-        the output's constant refresh rate.
+        the output's constant refresh rate. If the 'variable_rate' flag
+        is set then the refresh argument is the output's fastest refresh
+        rate.
 
         The 64-bit value combined from seq_hi and seq_lo is the value
         of the output's vertical retrace counter when the content
