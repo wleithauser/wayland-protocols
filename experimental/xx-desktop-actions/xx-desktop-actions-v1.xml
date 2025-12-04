@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="desktop_actions_experimental_v1">
+
+  <copyright>
+    Copyright 2018 Mike Blumenkrantz
+    Copyright 2018 Samsung Electronics Co., Ltd
+    Copyright 2018 Red Hat Inc.
+    Copyright 2025 DorotaC
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+  </copyright>
+  
+  <description summary="Shortcuts for focused applications">
+    This protocol allows a client to advertise some actions it can perform, and lets the compositor trigger them directly.
+    
+    It aims to improve on the problem of shortcut shadowing: when 
+    
+    That directness of triggering actions is the main point of this protocol. Traditionally, the way an action is triggered is a keyboard combinations or a mouse motion. That is then interpreted by the application.
+    In order to trigger such an action without a keyboard or a mouse, a keyboard or mouse must be emulated. That's an unnecessary difficulty affecting on-screen input methods.
+    An application supporting desktop-actions lets the input method trigger shortcuts without the emulation baggage.
+  
+    This protocol can be implemented on its own if the compositor wishes to trigger the actions directly. It can also be accompanied by an "input" protocol to let other applications trigger actions, similar to how input methods submit text.
+  
+    High-level overview of the interfaces:
+    
+    The desktop_actions_manager exposes the bind_to_input_method request which binds a wl_keyboard to an xx_input_method.
+    The resulting keyboard_filter object has the can be then used for intercepting keyboard events in accordance to input method needs.
+    
+    This document adheres to the RFC 2119 when using words like "must",
+    "should", "may", etc.
+
+    Warning! The protocol described in this file is currently in the
+    experimental phase. Backwards incompatible major versions of the
+    protocol are to be expected. Exposing this protocol without an opt-in
+    mechanism is discouraged.
+  </description>
+
+  <interface name="xx_desktop_actions_v1" version="1">
+    <description summary="Advertise and trigger actions">
+      Advertise and trigger actions executed by a seat.
+      
+      The ability to input actions follows keyboard focus.
+      
+      The application may ignore events which arrive while it is not holding keyboard focus.
+    </description>
+    
+    <enum name="universal_action">
+      <description summary="Action that is not application-specific">
+        This enum is for actions that are very often seen in different kinds of applications, with shortcuts ingrained into a collective hacker memory so deep they are almost standardized.
+        
+        <!-- Of course, there's no standard for shortcuts. That's why this protocol was created.
+        The criterion for inclusion is thus based on gut feel. -->
+        <!-- XKB keysyms serve the same purpose, unfortunately with text typing mixed in. Typing should be done using text input instead. -->
+      </description>
+      <entry name="cut" value="0" summary="Cut into clipboard" />
+      <entry name="copy" value="0" summary="Copy into clipboard " />
+      <entry name="paste" value="0" summary="Paste from clipboard" />
+      <entry name="paste_unformatted" value="0" summary="Paste from clipboard, specifically without formatting" />
+      <entry name="paste_formatted" value="0" summary="Paste from clipboard, specifically trying to retain formatting" />
+
+      <entry name="input_next" value="0" summary="Focus next intractive element" />
+      <entry name="input_previous" value="0" summary="Focus previous interactive element" />
+      
+      <entry name="document_new" value="0" summary="New document" />
+      <entry name="document_open" value="0" summary="Select a document to open" />
+      <entry name="document_reload" value="0" summary="Reload current document" />
+      <entry name="document_save" value="0" summary="Save current document" />
+      <entry name="document_save_as" value="0" summary="Save current document into a new copy" />
+      <entry name="document_close" value="0" summary="Close current document" />
+      <entry name="document_previous" value="0" summary="Switch to previous document" />
+      <entry name="document_next" value="0" summary="Switch to next document" />
+      <entry name="document_share" value="0" summary="share current" />
+      
+      <entry name="search" value="0" summary="Begin search" />
+      <entry name="search_previous" value="0" summary="Go to previous search result" />
+      <entry name="search_next" value="0" summary="Go to next search result" />
+      <entry name="undo" value="0" summary="Undo previous action" />
+      <entry name="redo" value="0" summary="Repeat following action" />
+      
+      <entry name="confirm" value="0" summary="Ok, confirm, accept, yes" />
+      <entry name="reject" value="0" summary="Reject, cancel, no" />
+      
+      <entry name="fullscreen_toggle" value="0" summary="Toggle fullscreen mode" />
+      <entry name="fullscreen_enter" value="0" summary="Enter fullscreen mode" />
+      <entry name="fullscreen_leave" value="0" summary="Enter fullscreen mode" />
+      <entry name="magnify_reset" value="0" summary="Use default magnification level" />
+      <entry name="magnify_bigger" value="0" summary="Zoom in" />
+      <entry name="magnify_smaller" value="0" summary="Zoom out" />
+      
+      <entry name="navigate_back" value="0" summary="Select previous view or go back in hierarchy" />
+      <entry name="navigate_forward" value="0" summary="Select next view, go forward in hierarchy, follow current link" />
+      
+      <entry name="start" value="0" summary="Start activity, execute, run" />
+      <entry name="pause" value="0" summary="Stop activity, allowing to resume" />
+      <entry name="stop" value="0" summary="Stop activity, without possibility to resume" />
+
+      <entry name="details" value="0" summary="Display details, document properties" />
+      
+      <entry name="remove_selected" value="0" summary="Remove or delete selected item(s)" />
+      
+      <entry name="select_all" value="0" summary="Select all items" />
+      <entry name="select_none" value="0" summary="Clear selection" />
+
+      <!-- Actions copying XKB keysyms. Not including anything that belongs to the realm of typing text, desktop management. -->
+      
+      <entry name="select" value="0" summary="Select, mark item(s)" />
+      <entry name="print" value="0" summary="Print document" />
+      <entry name="insert" value="0" summary="Insert, insert here" />
+      <entry name="menu" value="0" summary="menu" />
+      <entry name="help" value="0" summary="View help" />
+      <entry name="break" value="0" summary="break" />
+    </enum>
+
+    <request name="set_available_universal_actions">
+      <description summary="announce the available actions">
+        Announces the actions available to trigger.
+
+        Values set with this event are double-buffered. They will get applied
+        on the next .done event.
+        They get reset to the initial value on every keyboard .enter event.
+
+        The initial value is an empty set: no actions are available.
+        
+        Values in the available_actions array come from the .universal_action enum.
+      </description>
+      <arg name="available_actions" type="array" summary="available actions"/>
+      <!-- Should this be a bitmap instead of an array? 32 generic actions should be enough, and client-specific actions would need a new protocol anyway -->
+    </request>
+    
+    <!-- Should this be optionally synchronized with text_input? What kind of race conditions can happen? Under what circumstances will an action be sent alongside a text input commit? -->
+    
+    <event name="perform_universal_action">
+      <description summary="action requested">
+        The compositor requested a universal action to be performed.
+
+        Values set with this event are double-buffered. They must be applied
+        and reset to initial on the next .done event.
+
+        The initial value of action is none.
+        
+        The application should not perform an action it didn't advertise in the most recent `available_actions`.
+      </description>
+      <arg name="action" type="uint" enum="universal_action" summary="action to perform"/>
+    </event>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroy the actions object">
+        Destroys the desktop_actions object.
+      </description>
+    </request>
+  </interface>
+
+  <interface name="xx_desktop_actions_manager_v1" version="1">   
+    <description summary="desktop actions manager">
+      A factory for desktop actions objects. This object is a global singleton.
+    </description>
+
+    <request name="get_desktop_actions">
+      <description summary="create a new desktop actions object">
+        Creates a new desktop actions object for a given seat.
+      </description>
+      <arg name="id" type="new_id" interface="xx_desktop_actions_v1"/>
+      <arg name="seat" type="object" interface="wl_seat"/>
+    </request>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroy the actions manager">
+        Destroys the xx_desktop_actions_manager_v1 object.
+
+        The xx_desktop_actions_v1 objects originating from it remain unaffected.
+      </description>
+    </request>
+  </interface>
+</protocol>
