@@ -27,15 +27,16 @@
     DEALINGS IN THE SOFTWARE.
   </copyright>
   
+  <!-- TODO: mirrored input-method side protocol -->
   <description summary="Shortcuts for focused applications">
     This protocol allows a client to advertise some actions it can perform, and lets the compositor trigger them directly.
-    
-    It aims to improve on the problem of shortcut shadowing: when 
     
     That directness of triggering actions is the main point of this protocol. Traditionally, the way an action is triggered is a keyboard combinations or a mouse motion. That is then interpreted by the application.
     In order to trigger such an action without a keyboard or a mouse, a keyboard or mouse must be emulated. That's an unnecessary difficulty affecting on-screen input methods.
     An application supporting desktop-actions lets the input method trigger shortcuts without the emulation baggage.
   
+    This protocol also helps avoid clashing shortcuts by letting the compositor detect what the application expects and by assigning another shortcut if it knows of any collisions.
+    
     This protocol can be implemented on its own if the compositor wishes to trigger the actions directly. It can also be accompanied by an "input" protocol to let other applications trigger actions, similar to how input methods submit text.
   
     High-level overview of the interfaces:
@@ -141,7 +142,81 @@
         Values in the available_actions array come from the .universal_action enum.
       </description>
       <arg name="available_actions" type="array" summary="available actions"/>
+    </request>
+  
+    <!-- this loosely follows XDG Global Shortcuts:
+    https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html
+    
+    GlobalShortcuts had trouble with shortcuts being added dynamically.
+    This doesn't consider this at all. Maybe it works, maybe it doesn't. It should work, though, because the user doesn't manually need to approve shortcuts before they take effect - the application is already in focus.
+    -->
+    <!-- Why is this even needed?
+    
+    It's because keyboard shortcuts don't make sense and can't be triggered at will.
+    
+    Consider the shortcut for closing the current tab in Kate on the same keyboard, different layouts.
+    
+    Layout | Keysym | Keycode | Location
+    QWERTY: Ctrl+W, 17, button 3 row 3
+    AZERTY: Ctrl+W, 44, button 2 row 5
+    RU: Ctrl+В, 17, button 3 row 3
+    
+    How can this action be triggered using keyboard? The issuer must track the current system layout, and inject key events directly, depending on layout. This is a lot of complexity, but it's possible (even though in the wild, I have received complaints that in practice, implementations are broken, which spurred this investigation).
+    
+    Even worse, input methods have extra difficulties implementing this right. From private chats, an input method wants to send arbitrary characters as shortcuts (Ctrl+Ü).
+    If we tie the input method to the current layout (keymap), arbitrary characters won't be sendable any more.
+    If we let the input method choose arbitrary key syms by the means of a custom key map, normal shortcuts will be broken (RU depends on a specific key code, ignoring the key sym).
+    If we create a special protocol just to send arbitrary key syms, shortcuts will still be broken (there's no reason to think Ctrl+W keysym triggers anything on the RU layout if it's not in the layout).
+    
+    Or maybe adding a special keysym protocol can help in most cases, like in Latin alphabet lands?
+    But if we're adding a special protocol, then it won't apply to old applications. The compositor will have to convert those keysyms back to keycodes before submitting, with the same pitfalls.
+    If we're modifying protocols for this use case, let's create something dedicated to actions, without the pitfalls above.
+    
+    This is the desktop actions protocol.
+    -->
+    <request name="add_available_app_action">
+      <description summary="announce application-specific action">
+        Adds an application-specific actions to the available list.
+
+        This adds an action to the compositor's "app_action" set.
+        
+        Values set with this event are double-buffered. They will get applied
+        on the next .done event.
+        The "app_action" set gets reset to the initial value on .done and on every keyboard .enter event.
+
+        The initial value is an empty set: no actions are available.
+      </description>
+      <arg name="name" type="string" summary="Human-readable description"/>
+      <arg name="handle" type="uint" summary="Handle to trigger the action"/>
+      <arg name="suggested_trigger" type="string">
+        <description summary="Optional trigger description">
+          Suggestion to the compositor to assign a particular trigger.
+
+          If the string is not empty, it takes the form {format}:{trigger}, where {trigger} is a string defined by {format}.
+
+          Currently supported formats:
+          
+          "xdg", with trigger specified in https://specifications.freedesktop.org/shortcuts/latest/ .
+          
+          <!-- xdg only supports shortcuts triggered by keyboards.
+          The "format" field was added so that compositors can come up with something else, like touch gestures, game controllers, voice control, etc.
+          In case the xdg protocol doesn't get extended.
+          -->
+          
+          Formats not recognized by the compositor must be ignored.
+
+          Multiple suggestions may be present. Multiple suggestions must be separated by newline characters.
+          <!-- This lets an application spam unstandardized formats, hoping that the compositor understands one of them, before falling back to the keyboard. It might be useful if some action is *especially* well suited to a gesture or other non-keyboard trigger. -->
+          <!-- I do hope no one has the bright idea to include a newline in the format spec... Otherwise suggestions would need to go in a separate request, which would be annoying. -->
+        <description/>
+      </arg>
       <!-- Should this be a bitmap instead of an array? 32 generic actions should be enough, and client-specific actions would need a new protocol anyway -->
+    </request>
+    
+    <request name="done">
+      <description summary="commit an update">
+        Applies the values of available_actions and stores the "app_action" list.
+      </description>
     </request>
     
     <!-- Should this be optionally synchronized with text_input? What kind of race conditions can happen? Under what circumstances will an action be sent alongside a text input commit? -->
@@ -149,15 +224,42 @@
     <event name="perform_universal_action">
       <description summary="action requested">
         The compositor requested a universal action to be performed.
-
-        Values set with this event are double-buffered. They must be applied
-        and reset to initial on the next .done event.
-
-        The initial value of action is none.
         
-        The application should not perform an action it didn't advertise in the most recent `available_actions`.
+        The application should ignore this request if it didn't advertise the action in the most recent `available_actions`.
       </description>
       <arg name="action" type="uint" enum="universal_action" summary="action to perform"/>
+    </event>
+    
+    <event name="assign_app_action_trigger">
+      <description summary="Assigns a trigger to the action">
+        Notifies the application about the shortcut(s) the compositor will actually use to trigger the action.
+
+        This is intended for the application to display user-readable hints in-application, e.g. when clicking "File" menu, there's "New Window: Ctrl+Shift+N".
+        
+        The compositor may assign multiple shortcuts to the action, see {number} in the description of the trigger argument.
+
+        The application must ignore this request if it didn't advertise the handle in the most recently submitted "app_action" set.
+      </description>
+      <arg name="handle" type="uint" summary="handle to action to describe"/>
+      <arg name="trigger" type="string">
+        <description summary="Trigger description">
+          The description follows the format:
+          {number}:{format}:{trigger}
+          where {number} is the ordinal number of the shortcut.
+          
+          An additional {format} is available:
+
+          "text", where trigger is a textual, human-readable description.
+        </description>
+    </event>
+    
+    <event name="perform_app_specific_action">
+      <description summary="app-specific action requested">
+        The compositor requested an app-specific action to be performed.
+        
+        The application must ignore this request if it didn't advertise the handle in the most recently submitted "app_action" set.
+      </description>
+      <arg name="handle" type="uint" summary="handle to action to perform"/>
     </event>
 
     <request name="destroy" type="destructor">
