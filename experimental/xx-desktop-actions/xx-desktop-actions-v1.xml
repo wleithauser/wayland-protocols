@@ -133,8 +133,8 @@
       <description summary="announce the available actions">
         Announces the actions available to trigger.
 
-        Values set with this event are double-buffered. They will get applied
-        on the next .done event.
+        Values set with this request are double-buffered. They will get applied
+        on the next .commit request.
         They get reset to the initial value on every keyboard .enter event.
 
         The initial value is an empty set: no actions are available.
@@ -178,19 +178,23 @@
       <description summary="announce application-specific action">
         Adds an application-specific actions to the available list.
 
-        This adds an action to the compositor's "app_action" set.
+        Conceptually, this adds an action to the compositor's "app_action" set.
         
         Values set with this event are double-buffered. They will get applied
-        on the next .done event.
-        The "app_action" set gets reset to the initial value on .done and on every keyboard .enter event.
+        on the next .commit request.
+        The "app_action" set persists until the client exits.
 
         The initial value is an empty set: no actions are available.
       </description>
       <arg name="name" type="string" summary="Human-readable description"/>
       <arg name="handle" type="uint" summary="Handle to trigger the action"/>
-      <arg name="suggested_trigger" type="string">
+      <arg name="existing_trigger" type="string">
         <description summary="Optional trigger description">
-          Suggestion to the compositor to assign a particular trigger.
+          Describes the default trigger(s) for this action.
+          
+          The compositor should attempt to use this trigger.
+          
+          The empty string means the trigger has no keyboard shortcut. Upon receiving, the compositor may not assign one.
 
           If the string is not empty, it takes the form {format}:{trigger}, where {trigger} is a string defined by {format}.
 
@@ -210,10 +214,18 @@
           <!-- I do hope no one has the bright idea to include a newline in the format spec... Otherwise suggestions would need to go in a separate request, which would be annoying. -->
         <description/>
       </arg>
-      <!-- Should this be a bitmap instead of an array? 32 generic actions should be enough, and client-specific actions would need a new protocol anyway -->
     </request>
     
-    <request name="done">
+    <request name="remove_available_app_action">
+      <description summary="application-specific action becomes invalid">
+        The application no longer needs this action.
+
+        This remove the shortcut from "app_action" list.
+      </description>
+      <arg name="handle" type="uint" summary="Handle to trigger the action"/>
+    </request>
+    
+    <request name="commit">
       <description summary="commit an update">
         Applies the values of available_actions and stores the "app_action" list.
       </description>
@@ -230,17 +242,61 @@
       <arg name="action" type="uint" enum="universal_action" summary="action to perform"/>
     </event>
     
+    <!-- There are two ways to trigger shortcuts: let the compositor do it or make the application do it.
+    
+    Keyboard shortcuts are what historically gave trouble, so it deserves special attention.
+    
+    Better let compositors detect and trigger keyboard shortcuts:
+    - Compositors are likely to already have a robust shortcut assignment and detection (?).
+    - Not every application has a shortcut dialog.
+    - There's a lot more applications than compositors, meaning more work in total.
+    - No need to care if application recognizes the format.
+    - When replacing a shortcut client-side, there must be an easy way for application to end up with no conflicts.
+    
+    Better let applications themselves detect keyboard shortcuts that were assigned by compositor:
+    - Detecting a shortcut in the compositor doesn't prevent the application from detecting some key combo from the same shortcut and acting on it.
+    - The application can persist keyboard shortcuts for itself without needing an app-identifying protocol. (but it can't persist shortcuts it can't parse/detect)
+    
+    Compositor-side wins.
+    -->
+    <enum name="assignment_flags" bitfield="true">
+      <description summary="Control how shortcuts are assigned"/>
+      <entry name="none" value="0x0" summary="no special behavior"/>
+      <entry name="replace_keyboard" value="0x1">
+        <description summary="Set new keyboard combo">
+          The compositor takes over the responsibility for triggering the keyboard action.
+
+          This allows the compositor to resolve keyboard shortcut conflicts.
+          
+          The application must stop reacting to keyboard shortcuts triggering this action.
+          
+          If an "xkb" trigger is not provided, the client must discard the old shortcut.
+        </desription>
+      </entry>
+    </enum>
+  
     <event name="assign_app_action_trigger">
       <description summary="Assigns a trigger to the action">
-        Notifies the application about the shortcut(s) the compositor will actually use to trigger the action.
+        Notifies the application which shortcut(s) the compositor will actually use to trigger the action.
 
         This is intended for the application to display user-readable hints in-application, e.g. when clicking "File" menu, there's "New Window: Ctrl+Shift+N".
         
         The compositor may assign multiple shortcuts to the action, see {number} in the description of the trigger argument.
-
+        
+        If the shortcut needs to be triggered for an input method or an automation, setting no flag is appropriate.
+        
         The application must ignore this request if it didn't advertise the handle in the most recently submitted "app_action" set.
+        
+        Sending this request always replaces the old value.
+        
+        The value persists until the client disconnects.
+        <!-- Resolving shortcut conflicts should happen only once.
+        It would be bad if our shortcut was stolen (by compositor itself? by a global shortcut?) while our window was out of focus. The user shouldn't need to check every time.-->
+        
+        Once assigned, the compositor should save the assignments and use them the next time the client connects.
       </description>
       <arg name="handle" type="uint" summary="handle to action to describe"/>
+      <arg name="flags" type="uint" summary="flags for this assignment"/>
       <arg name="trigger" type="string">
         <description summary="Trigger description">
           The description follows the format:
@@ -250,14 +306,28 @@
           An additional {format} is available:
 
           "text", where trigger is a textual, human-readable description.
+          
+          If this string is empty, the old shortcut remains unmodified.
         </description>
     </event>
     
+    <event name="assign_action_finish">
+      <description summary="Finish assigning triggers">
+        This marks all unassigned actions with an empty trigger string and none flag..
+        
+        In practice, any compositor which resolves shortcut conflicts is going to (re)assign all actions with a default shortcut, to make sure the application doesn't react to something already triggering an action on the compositor side.
+
+        The compositor must send this in order for shortcut assignments to become active.
+      </description>
+    </event>
+
     <event name="perform_app_specific_action">
       <description summary="app-specific action requested">
         The compositor requested an app-specific action to be performed.
         
         The application must ignore this request if it didn't advertise the handle in the most recently submitted "app_action" set.
+        
+        The application must ignore this request if the compositor didn't assign the shortcuts using .assign_action_finish.
       </description>
       <arg name="handle" type="uint" summary="handle to action to perform"/>
     </event>
