@@ -268,6 +268,8 @@
 
           This allows the compositor to resolve keyboard shortcut conflicts.
           
+          The client should use the assigned keyboard shortcut desctiption instead of its internal default.
+          
           The application must stop reacting to keyboard shortcuts triggering this action.
           
           If an "xkb" trigger is not provided, the client must discard the old shortcut.
@@ -277,15 +279,13 @@
   
     <event name="assign_app_action_trigger">
       <description summary="Assigns a trigger to the action">
-        Notifies the application which shortcut(s) the compositor will actually use to trigger the action.
+        Notifies the client which shortcut(s) the compositor will actually use to trigger the action.
 
-        This is intended for the application to display user-readable hints in-application, e.g. when clicking "File" menu, there's "New Window: Ctrl+Shift+N".
+        This is intended to disable conflicting shortcuts and for the client to display user-readable hints in-application, e.g. when clicking "File" menu, there's "New Window: Ctrl+Shift+N".
         
         The compositor may assign multiple shortcuts to the action, see {number} in the description of the trigger argument.
         
-        If the shortcut needs to be triggered for an input method or an automation, setting no flag is appropriate.
-        
-        The application must ignore this request if it didn't advertise the handle in the most recently submitted "app_action" set.
+        The client must ignore this request if it didn't advertise the handle in the most recently submitted "app_action" set.
         
         Sending this request always replaces the old value.
         
@@ -294,9 +294,15 @@
         It would be bad if our shortcut was stolen (by compositor itself? by a global shortcut?) while our window was out of focus. The user shouldn't need to check every time.-->
         
         Once assigned, the compositor should save the assignments and use them the next time the client connects.
+        
+        Examples:
+        
+        If the shortcut needs to be triggered for an input method or an automation, setting flags to none is appropriate. The compositor can then put a description in "text", which the client could display where appropriate.
+        
+        If the shortcut is assigned to get rid of a shortcut conflict, the compositor will want the replace_keyboard flag on all the conflicts to disable previous combos. The action then remains triggerable by an input method.
       </description>
       <arg name="handle" type="uint" summary="handle to action to describe"/>
-      <arg name="flags" type="uint" summary="flags for this assignment"/>
+      <arg name="flags" type="uint" enum="assignment_flags" summary="flags for this assignment"/>
       <arg name="trigger" type="string">
         <description summary="Trigger description">
           The description follows the format:
