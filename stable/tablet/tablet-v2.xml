@@ -565,6 +565,20 @@
     <enum name="error">
       <entry name="role" value="0" summary="given wl_surface has another role"/>
     </enum>
+
+    <!-- Version 3 additions -->
+
+    <event name="name">
+      <description summary="tool name">
+	Notifies the client that the tool has a model-specific
+	name (e.g. "Wacom Pro Pen"). If the tool has no name, this event
+	is omitted.
+	
+	This event is sent in the initial burst of events before the
+	zwp_tablet_tool_v2.done event.
+      </description>
+      <arg name="name" type="string" summary="the device name"/>
+    </event>
   </interface>
 
   <interface name="zwp_tablet_v2" version="3">
