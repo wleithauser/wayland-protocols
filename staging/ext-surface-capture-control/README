@@ -1,0 +1,7 @@
+Surface capture control
+
+This protocol allows applications to control and receive notifications about
+screen capture activities affecting their surfaces.
+
+Maintainers:
+YaoBing Xiao <xiaoyaobing@uniontech.com> (@zzxyb)
