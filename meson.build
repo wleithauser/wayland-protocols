@@ -75,6 +75,7 @@ staging_protocols = {
 	'xdg-toplevel-drag': ['v1'],
 	'xdg-toplevel-icon': ['v1'],
 	'xdg-toplevel-tag': ['v1'],
+	'xdg-wm-gestures': ['v1'],
 	'xwayland-shell': ['v1'],
 }
 
