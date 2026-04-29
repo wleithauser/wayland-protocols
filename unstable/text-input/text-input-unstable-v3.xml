@@ -374,7 +374,10 @@
         be hidden when both are equal to -1.
 
         They could be represented by the client as a line if both values are
-        the same, or as a text highlight otherwise.
+        the same, or as a text highlight otherwise. The purpose of such
+        representation is to clearly indicate the region that is being
+        edited inside the pre-edit and shouldn't be confused with text
+        selection.
 
         Values set with this event are double-buffered. They must be applied
         and reset to initial on the next zwp_text_input_v3.done event.
