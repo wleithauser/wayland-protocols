@@ -29,7 +29,7 @@
     DEALINGS IN THE SOFTWARE.
   </copyright>
 
-  <interface name="xdg_wm_base" version="7">
+  <interface name="xdg_wm_base" version="8">
     <description summary="create desktop-style surfaces">
       The xdg_wm_base interface is exposed as a global object enabling clients
       to turn their wl_surfaces into windows in a desktop environment. It
@@ -121,7 +121,7 @@
     </event>
   </interface>
 
-  <interface name="xdg_positioner" version="7">
+  <interface name="xdg_positioner" version="8">
     <description summary="child surface positioner">
       The xdg_positioner provides a collection of rules for the placement of a
       child surface relative to a parent surface. Rules can be defined to ensure
@@ -406,7 +406,7 @@
     </request>
   </interface>
 
-  <interface name="xdg_surface" version="7">
+  <interface name="xdg_surface" version="8">
     <description summary="desktop user interface surface base interface">
       An interface that may be implemented by a wl_surface, for
       implementations that provide a desktop-style user interface.
@@ -471,6 +471,8 @@
 	     summary="Width or height was zero or negative"/>
       <entry name="defunct_role_object" value="6"
 	     summary="Surface was destroyed before its role object"/>
+      <entry name="invalid_aspect" value="7"
+             summary="Aspect ratio was zero or negative"/>
     </enum>
 
     <request name="destroy" type="destructor">
@@ -619,7 +621,7 @@
 
   </interface>
 
-  <interface name="xdg_toplevel" version="7">
+  <interface name="xdg_toplevel" version="8">
     <description summary="toplevel surface">
       This interface defines an xdg_surface role which allows a surface to,
       among other things, set window-like properties such as maximize,
@@ -1239,9 +1241,71 @@
       </description>
       <arg name="capabilities" type="array" summary="array of 32-bit capabilities"/>
     </event>
+
+    <!-- Version 8 additions -->
+
+    <request name="set_min_aspect_ratio" since="8">
+      <description summary="set the minimum aspect ratio">
+        Set a minimum aspect ratio for the window.
+
+        The client can specify a minimum aspect ratio so that the compositor
+        does not try to configure the window below it.
+
+        The aspect is a wl_fixed_t value.
+
+        Values set in this way are double-buffered, see wl_surface.commit.
+
+        The client should not rely on the compositor to obey the minimum
+        aspect. The compositor may decide to ignore the values set by the
+        client and request a smaller aspect ratio.
+
+        If never set, or a value of zero in the request, means that the
+        client has no expected minimum aspect ratio. As a result, a client
+        wishing to reset the minimum aspect ratio to an unspecified state
+        can use zero in the request.
+
+        Requesting a minimum aspect ratio to be larger than the maximum
+        aspect ratio of a surface is illegal and will result in an
+        invalid_aspect error.
+
+        The aspect ratio must be greater than or equal to zero. Using
+        a strictly negative value will result in an invalid_aspect error.
+      </description>
+      <arg name="aspect" type="fixed" summary="minimum aspect ratio of the window"/>
+    </request>
+
+    <request name="set_max_aspect_ratio" since="8">
+      <description summary="set the maximum aspect ratio">
+        Set a maximum aspect ratio for the window.
+
+        The client can specify a maximum aspect ratio so that the compositor
+        does not try to configure the window beyond it.
+
+        The aspect is a wl_fixed_t value.
+
+        Values set in this way are double-buffered, see wl_surface.commit.
+
+        The client should not rely on the compositor to obey the maximum
+        aspect. The compositor may decide to ignore the values set by the
+        client and request a larger aspect ratio.
+
+        If never set, or a value of zero in the request, means that the
+        client has no expected maximum aspect ratio. As a result, a client
+        wishing to reset the maximum aspect ratio to an unspecified state
+        can use zero in the request.
+
+        Requesting a maximum aspect ratio to be smaller than the minimum
+        aspect ratio of a surface is illegal and will result in an
+        invalid_aspect error.
+
+        The aspect ratio must be greater than or equal to zero. Using
+        a strictly negative value will result in an invalid_aspect error.
+      </description>
+      <arg name="aspect" type="fixed" summary="maximum aspect ratio of the window"/>
+    </request>
   </interface>
 
-  <interface name="xdg_popup" version="7">
+  <interface name="xdg_popup" version="8">
     <description summary="short-lived, popup surfaces for menus">
       A popup surface is a short-lived, temporary surface. It can be used to
       implement for example menus, popovers, tooltips and other similar user
