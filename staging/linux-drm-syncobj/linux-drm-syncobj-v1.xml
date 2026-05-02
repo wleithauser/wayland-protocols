@@ -140,7 +140,9 @@
       As long as the wp_linux_drm_syncobj_surface_v1 object is alive, the
       compositor may ignore implicit synchronization for buffers attached and
       committed to the wl_surface. The delivery of wl_buffer.release events
-      for buffers attached to the surface becomes undefined.
+      for buffers attached to the surface becomes undefined. If the wl_surface
+      version is at least 7, then the meaning of the wl_callback.done event for
+      wl_callback objects created with wl_surface.get_release becomes undefined.
 
       Clients must set both acquire and release points if and only if a
       non-null buffer is attached in the same surface commit. See the
