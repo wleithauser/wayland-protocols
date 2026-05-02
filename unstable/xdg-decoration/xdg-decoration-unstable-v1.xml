@@ -124,6 +124,15 @@
         summary="server-side window decoration"/>
     </enum>
 
+    <enum name="hints" since="2">
+      <description summary="window decoration hints">
+        These values describe additional window decoration hints.
+      </description>
+      <entry name="titlebar" value="1"
+        summary="The decorations should include a titlebar">
+      </entry>
+    </enum>
+
     <request name="set_mode">
       <description summary="set the decoration mode">
         Set the toplevel surface decoration mode. This informs the compositor
@@ -171,6 +180,18 @@
         obeyed by the client.
       </description>
       <arg name="mode" type="uint" enum="mode" summary="the decoration mode"/>
+    </event>
+
+    <event name="csd_hints" since="2">
+      <description summary="notify a client side decoration hint change">
+        The hints event supplies additional information about a decoration mode. The
+        configured state should not be applied immediately. A hints event is always
+        followed by a configure event and should be applied following it's semantics.
+
+        A hints event can be sent at any time. The hints are purely informational
+        and can be ignored by the client.
+      </description>
+      <arg name="hints" type="uint" enum="hints" summary="the decoration hints"/>
     </event>
   </interface>
 </protocol>
