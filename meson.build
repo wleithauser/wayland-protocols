@@ -78,6 +78,7 @@ staging_protocols = {
 	'xdg-session-management': {'v1': ['stable/xdg-shell/xdg-shell.xml']},
 	'xdg-system-bell': {'v1': []},
 	'xdg-toplevel-drag': {'v1': ['stable/xdg-shell/xdg-shell.xml']},
+	'xdg-toplevel-groups': {'v1': ['stable/xdg-shell/xdg-shell.xml']},
 	'xdg-toplevel-icon': {'v1': ['stable/xdg-shell/xdg-shell.xml']},
 	'xdg-toplevel-tag': {'v1': ['stable/xdg-shell/xdg-shell.xml']},
 	'xwayland-shell': {'v1': []},
