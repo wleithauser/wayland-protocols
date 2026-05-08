@@ -74,6 +74,7 @@ staging_protocols = {
 	'single-pixel-buffer': {'v1': []},
 	'tearing-control': {'v1': []},
 	'xdg-activation': {'v1': []},
+	'xdg-dbus-annotation': {'v1': []},
 	'xdg-dialog': {'v1': ['stable/xdg-shell/xdg-shell.xml']},
 	'xdg-session-management': {'v1': ['stable/xdg-shell/xdg-shell.xml']},
 	'xdg-system-bell': {'v1': []},
