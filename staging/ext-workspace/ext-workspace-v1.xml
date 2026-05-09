@@ -27,7 +27,7 @@
     THIS SOFTWARE.
   </copyright>
 
-  <interface name="ext_workspace_manager_v1" version="1">
+  <interface name="ext_workspace_manager_v1" version="2">
     <description summary="list and control workspaces">
       Workspaces, also called virtual desktops, are groups of surfaces. A
       compositor with a concept of workspaces may only show some such groups of
@@ -125,7 +125,7 @@
 
   </interface>
 
-  <interface name="ext_workspace_group_handle_v1" version="1">
+  <interface name="ext_workspace_group_handle_v1" version="2">
     <description summary="a workspace group assigned to a set of outputs">
       A ext_workspace_group_handle_v1 object represents a workspace group
       that is assigned a set of outputs and contains a number of workspaces.
@@ -231,7 +231,7 @@
     </request>
   </interface>
 
-  <interface name="ext_workspace_handle_v1" version="1">
+  <interface name="ext_workspace_handle_v1" version="2">
     <description summary="a workspace handing a group of surfaces">
       A ext_workspace_handle_v1 object represents a workspace that handles a
       group of surfaces.
@@ -317,6 +317,11 @@
           The workspace is not visible in its workspace group, and clients
           attempting to visualize the compositor workspace state should not
           display such workspaces.
+        </description>
+      </entry>
+      <entry name="focused" value="8" since="2">
+        <description summary="the workspace is focused">
+          The workspace itself, or a surface within it, is focused.
         </description>
       </entry>
     </enum>
