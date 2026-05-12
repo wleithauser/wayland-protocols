@@ -459,6 +459,7 @@
     </description>
 
     <enum name="error">
+      <entry name="role" value="0" summary="Surface already has another role"/>
       <entry name="not_constructed" value="1"
 	     summary="Surface was not fully constructed"/>
       <entry name="already_constructed" value="2"
